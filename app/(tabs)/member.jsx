@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 export default function Tab() {
   return (
     <View style={styles.container}>
-      <Text>member2</Text>
+      <Text>member</Text>
     </View>
   );
 }

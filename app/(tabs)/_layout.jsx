@@ -1,116 +1,139 @@
-import { Feather, FontAwesome6, Ionicons } from "@expo/vector-icons";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Tabs } from "expo-router";
-import { StyleSheet } from "react-native";
+// app/_layout.js
+import { Ionicons } from "@expo/vector-icons";
+import { Slot, useRouter, useSegments } from "expo-router";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import useTheme from "../../hook/useTheme";
 
-export default function TabLayout() {
-  const {colors} = useTheme()
+export default function CustomLayout() {
+  const router = useRouter();
+  const segments = useSegments();
+  const current = segments[segments.length - 1] || "index";
+
+  const { colors, isDarkMode } = useTheme();
+
+  console.log("colors", colors);
+
+  const styles = createCustomStyles(colors);
+
+  // ✅ all icons from Ionicons only
+  const tabs = [
+    { name: "index", label: "Home", icon: "home-outline" },
+    { name: "membership", label: "Membership", icon: "card-outline" },
+    { name: "gym", label: "Gym", icon: "barbell-outline" }, // Ionicons barbell instead of dumbbell
+    { name: "profile", label: "Profile", icon: "person-outline" },
+  ];
+
   return (
-    <Tabs
-   screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          height: 90,
-          paddingBottom: 30,
-          paddingTop: 10,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: "600",
-        },
-        headerShown: false,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="home" color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="member"
-        options={{
-          title: "member",
-          tabBarIcon: ({ color }) => (
-            <Feather name="credit-card" size={28} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="gym"
-        options={{
-          title: "Gym",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome6 name="dumbbell" size={28} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Settings",
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="settings-outline" size={28} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
+    <View style={{ flex: 1 }}>
+      {/* Screen content */}
+      <View style={{ flex: 1, overflow:"scroll" }}>
+        <Slot />
+      </View>
+
+      {/* Custom bottom nav */}
+      <View style={styles.tabBar}>
+        {tabs.map((tab) => {
+          const isActive = current === tab.name;
+
+          return (
+            <TouchableOpacity
+              key={tab.name}
+              onPress={() =>
+                router.push(`/${tab.name === "index" ? "" : tab.name}`)
+              }
+              style={styles.tabItem}
+            >
+              {/* Icon with active background circle */}
+              <View
+                style={[
+                  styles.iconWrapper,
+                  isActive && styles.activeIconWrapper,
+                ]}
+              >
+                <Ionicons
+                  name={tab.icon}
+                  size={22}
+                  style={styles.icon}
+                  // style={{color:styles.icon}}
+                />
+
+                {/* Label */}
+                <Text style={styles.label}>{tab.label}</Text>
+              </View>
+
+              {/* Dot indicator */}
+              {isDarkMode ? (
+                <View
+                  style={{
+                    backgroundColor: isActive ? "#e7e7e9" : "#1e2939",
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    marginTop: 1,
+                  }}
+                />
+              ) : (
+                <View
+                  style={{
+                    backgroundColor: isActive ? "#666" : "white",
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    marginTop: 1,
+                  }}
+                />
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
-export const tabBarStyles = StyleSheet.create({
-  linkBase: {
-    position: "relative",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 8, // py-2
-    paddingHorizontal: 12, // px-3
-    borderRadius: 12, // rounded-xl
-    transform: [{ scale: 1 }],
-  },
-  linkActive: {
-    backgroundColor: "rgba(0, 122, 255, 0.1)", // bg-primary/10
-    transform: [{ scale: 1.05 }], // scale-105
-  },
-  linkInactive: {
-    color: "#6b7280", // text-gray-500
-  },
-  icon: {
-    width: 24, // w-6
-    height: 24, // h-6
-  },
-  label: {
-    fontSize: 12, // text-xs
-    fontWeight: "500", // font-medium
-    marginTop: 4, // space-y-1 between icon and text
-    textAlign: "center",
-  },
-  bar:{
-    backgroundColor:"#ccc",
-    paddingTop:"10px",
-    borderTopColor:"red"
-  },
-  activeLabel: {
-    color: "#0ea5e9", // text-primary
-  },
-  inactiveLabel: {
-    color: "#6b7280", // text-gray-500
-  },
-  activeDot: {
-    position: "absolute",
-    bottom: -4, // -bottom-1
-    width: 4, // w-1
-    height: 4, // h-1
-    backgroundColor: "#0ea5e9", // bg-primary
-    borderRadius: 9999,
-  },
-});
+function createCustomStyles(colors) {
+  const styles = StyleSheet.create({
+    tabBar: {
+      flexDirection: "row",
+      justifyContent: "space-around",
+      paddingVertical: 10,
+      borderTopWidth: 1,
+      borderColor: "#eee",
+      backgroundColor: colors?.white,
+      color: "white",
+    },
+    tabItem: {
+      alignItems: "center",
+      justifyContent: "center",
+      flex: 1,
+    },
+    iconWrapper: {
+      padding: 8,
+      paddingInline: 16,
+      borderRadius: 12,
+      display: "flex",
+      alignItems: "center",
+      backgroundColor: colors?.white,
+    },
+    activeIconWrapper: {
+      backgroundColor: colors?.grayBg, // circle background
+    },
+    icon: {
+      color: colors?.secondary,
+    },
+    label: {
+      fontSize: 12,
+      marginTop: 0,
+      fontWeight: "500",
+      color: colors?.secondary,
+    },
+    showDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      marginTop: 1,
+    },
+  });
+
+  return styles;
+}
